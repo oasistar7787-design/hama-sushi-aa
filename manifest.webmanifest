@@ -1,0 +1,18 @@
+{
+  "name": "滨寿司A钱工具",
+  "short_name": "A钱工具",
+  "description": "回转寿司拼盘 AA 记账工具：点价格，分份数，自动算账。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f3ee",
+  "theme_color": "#d9432f",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

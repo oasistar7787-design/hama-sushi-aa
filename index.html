@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#d9432f" />
+    <meta name="description" content="回转寿司拼盘 AA 记账工具：点价格，分份数，自动算账。" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="滨寿司A钱工具" />
+    <title>滨寿司A钱工具</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <h1>滨寿司A钱工具</h1>
+        <button class="ghost-button reset-button" id="resetBtn" type="button" aria-label="重置记录">重置记录</button>
+      </header>
+
+      <section class="summary-band" aria-label="当前饭局汇总">
+        <div>
+          <span class="muted">总额</span>
+          <strong id="totalAmount">¥0</strong>
+        </div>
+        <button class="primary-button" id="checkoutBtn" type="button">结算</button>
+      </section>
+
+      <section class="people-section" aria-label="用餐人">
+        <div class="section-head">
+          <h2>用餐人</h2>
+          <button class="text-button" id="addPersonBtn" type="button">添加</button>
+        </div>
+        <div class="people-list" id="peopleList"></div>
+      </section>
+
+      <section class="amount-section" aria-label="每人当前金额">
+        <div id="personTotals" class="person-totals"></div>
+      </section>
+
+      <section class="price-section" aria-label="价格快捷键">
+        <div class="section-head">
+          <h2>常用价格</h2>
+          <span class="hint">点一下就记录一盘</span>
+        </div>
+        <div class="price-grid primary-prices" id="primaryPrices"></div>
+        <details class="more-prices">
+          <summary>其他价格</summary>
+          <div class="price-grid secondary-prices" id="secondaryPrices"></div>
+        </details>
+      </section>
+
+      <section class="records-section" aria-label="点单记录">
+        <div class="section-head">
+          <h2>记录</h2>
+          <span class="hint" id="itemCount">0 笔</span>
+        </div>
+        <div class="empty-state" id="emptyState">
+          点一个价格开始。每盘只需要填分几份和谁吃了几份。
+        </div>
+        <div class="record-list" id="recordList"></div>
+      </section>
+    </main>
+
+    <div class="scrim" id="drawerScrim" hidden></div>
+    <aside class="drawer" id="orderDrawer" aria-hidden="true" aria-label="添加点单记录">
+      <div class="drawer-handle"></div>
+      <div class="drawer-head">
+        <div>
+          <p class="eyebrow">新增记录</p>
+          <h2 id="drawerTitle">¥0</h2>
+        </div>
+        <button class="icon-button" id="closeDrawerBtn" type="button" aria-label="关闭">×</button>
+      </div>
+
+      <div class="parts-row">
+        <div>
+          <strong>分几份</strong>
+          <p id="partsStatus">已分 0 / 2</p>
+        </div>
+        <div class="stepper">
+          <button id="decreaseTotalBtn" type="button" aria-label="减少分几份">−</button>
+          <span id="totalPartsValue">2</span>
+          <button id="increaseTotalBtn" type="button" aria-label="增加分几份">+</button>
+        </div>
+      </div>
+
+      <div class="quick-actions" id="quickActions"></div>
+      <div class="share-list" id="shareList"></div>
+
+      <div class="drawer-footer">
+        <div id="drawerPreview" class="drawer-preview"></div>
+        <button class="primary-button wide" id="saveItemBtn" type="button">加入记录</button>
+      </div>
+    </aside>
+
+    <div class="modal" id="checkoutModal" hidden role="dialog" aria-modal="true" aria-label="结算">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">一键结算</p>
+            <h2>谁该付多少</h2>
+          </div>
+          <button class="icon-button" id="closeCheckoutBtn" type="button" aria-label="关闭">×</button>
+        </div>
+        <div class="payer-row">
+          <span>付款人</span>
+          <select id="payerSelect"></select>
+        </div>
+        <div id="checkoutContent" class="checkout-content"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-label="编辑用餐人">
+      <form class="modal-card compact-modal" id="nameForm">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow" id="nameModalEyebrow">用餐人</p>
+            <h2 id="nameModalTitle">添加用餐人</h2>
+          </div>
+          <button class="icon-button" id="closeNameBtn" type="button" aria-label="关闭">×</button>
+        </div>
+        <label class="field-label" for="personNameInput">名字</label>
+        <input class="name-input" id="personNameInput" maxlength="12" autocomplete="off" placeholder="例如 朋友A" />
+        <button class="primary-button wide" type="submit">保存</button>
+      </form>
+    </div>
+
+    <div class="modal" id="resetModal" hidden role="dialog" aria-modal="true" aria-label="重置记录">
+      <div class="modal-card compact-modal">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">重置记录</p>
+            <h2>清空当前记录？</h2>
+          </div>
+          <button class="icon-button" id="closeResetBtn" type="button" aria-label="关闭">×</button>
+        </div>
+        <p class="modal-copy">会保留用餐人，并清空所有点单记录、金额和优惠。</p>
+        <div class="modal-actions">
+          <button class="ghost-button" id="cancelResetBtn" type="button">取消</button>
+          <button class="primary-button" id="confirmResetBtn" type="button">重置记录</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="priceModal" hidden role="dialog" aria-modal="true" aria-label="自定义价格">
+      <form class="modal-card compact-modal" id="priceForm">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">其他价格</p>
+            <h2>自定义价格</h2>
+          </div>
+          <button class="icon-button" id="closePriceBtn" type="button" aria-label="关闭">×</button>
+        </div>
+        <label class="field-label" for="customPriceInput">价格</label>
+        <input class="name-input" id="customPriceInput" inputmode="decimal" autocomplete="off" placeholder="例如 12.5" />
+        <button class="primary-button wide" type="submit">继续分配</button>
+      </form>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
